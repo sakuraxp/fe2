@@ -10,3 +10,6 @@
 !/PC/*.js
 !/PC/page.html
 !/PC/rules.json
+
+!/screenshots/
+!/screenshots/*.png

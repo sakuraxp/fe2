@@ -16,6 +16,14 @@
 
 日版 SHA-1 为 `2153ae9a7b1c63e8d4d83a807f1c8c1f482f7293`。校验失败时不会覆盖已有页面。升级后请重新初始化，保留旧页面和存档，浏览器可能按文件路径区分存档。
 
+## 手机竖屏 · スマホ縦画面
+
+| 简体中文 | 日本語 |
+| :---: | :---: |
+| <img src="screenshots/dialogue-zh.png" width="300" alt="村庄对话"> | <img src="screenshots/dialogue-ja.png" width="300" alt="村での会話"> |
+| <img src="screenshots/party-zh.png" width="300" alt="部队一览"> | <img src="screenshots/party-ja.png" width="300" alt="部隊一覧"> |
+| <img src="screenshots/options-zh.png" width="300" alt="辅助功能"> | <img src="screenshots/options-ja.png" width="300" alt="補助機能"> |
+
 ## v2.1
 
 两个入口共用 `PC/rules.json`。其中包含 16 个分区的指令区间、JavaScript 模板、优化位置和剧情索引。初始化时从本地 ROM 读取指令与资源，展开为独立函数，并从资源区移除已转换的指令。游戏时无需模拟器或初始化脚本。
