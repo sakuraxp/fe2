@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11141b"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>圣火徽章外传</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100vh;height:100dvh;background:#060609;color:#b9b9c3;display:grid;place-items:center;font:14px "Microsoft YaHei",system-ui,sans-serif;overscroll-behavior:none}
+main{text-align:center;max-width:100vw;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{display:block;background:#000;width:min(calc((100dvh - 56px) * 256 / 240),100vw);height:auto;margin:auto;image-rendering:pixelated;cursor:default;box-shadow:0 0 0 1px #29282f;touch-action:none}
+nav{height:48px;display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;background:none;color:inherit;border:0;padding:5px;touch-action:none}
+b{color:#efe8d6;font:600 15px monospace;margin-right:5px}button:hover,button:focus{color:#fff}
+:fullscreen nav{display:none}:fullscreen canvas{width:min(106.6667dvh,100vw);box-shadow:none}
+.pad,.actions,.bar{display:none}
+@media (pointer:coarse),(max-width:760px){
+ body{background:#141721;position:fixed;inset:0;overflow:hidden;grid-template:100% / 100%;height:var(--mobile-height,100vh);max-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ main{width:100%;height:100%;min-height:0;min-width:0;position:relative;display:grid;place-items:center;overflow:hidden;
+  --d:12vw;--aux:44px;--space:10px;--screen:55%;--side:20%;--button:1.34;
+  grid-template-columns:1fr 1fr;grid-template-rows:var(--screen) var(--aux) minmax(0,1fr);
+  background:linear-gradient(180deg,#090b10 0 var(--screen),#1c202c var(--screen),#141721 100%);touch-action:none}
+ nav{display:none}
+ canvas,:fullscreen canvas{grid-area:1/1/2/-1;min-width:0;min-height:0;width:var(--display-width,100%);height:auto;margin:0;
+  box-shadow:0 0 0 1px #05070b,0 5px 14px #0006}
+ .pad,.actions,.bar{display:grid;touch-action:none}
+ .pad{grid-area:3/1;grid-template:repeat(3,var(--d))/repeat(3,var(--d));background:linear-gradient(#41495f,#2b3142);clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
+ .pad button{font:bold calc(.42 * var(--d)) system-ui;color:#e3e5ea;padding:0}
+ .pad button:nth-child(1){grid-area:1/2}.pad button:nth-child(2){grid-area:2/1}.pad button:nth-child(3){grid-area:2/3}.pad button:nth-child(4){grid-area:3/2}
+ .pad:after{content:"";grid-area:2/2;border-radius:50%;margin:18%;background:#222735;box-shadow:0 1px 0 #5a6074,inset 0 2px 5px #0006}
+ .actions{grid-area:3/2;grid-template-columns:repeat(2,1fr);gap:calc(.19 * var(--d))}
+ .actions button{border-radius:50%;width:calc(var(--button) * var(--d));height:calc(var(--button) * var(--d));padding:0;color:white;font-weight:650;font-size:clamp(11px,calc(.27 * var(--d)),18px);box-shadow:0 5px 0 #0b0d13,0 0 0 3px #0d1018,inset 0 2px 1px #ffffff30;background:#485370;transform:translateY(18%)}
+ .actions button:last-child{background:#be334c;transform:translateY(-18%)}
+ .actions strong{display:block;font-size:calc(.48 * var(--d));line-height:1.1}
+ .bar{grid-area:2/1/3/-1;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.5vw,12px);width:min(100%,720px);padding:0 var(--space);transform:translateY(var(--space))}
+ .bar button{height:var(--aux);padding:0 1px;font-size:clamp(12px,3.5vw,16px);color:#e5e5ec;background:#2a3040;border:1px solid #424b62;border-radius:9px;white-space:nowrap}
+ .bar .full{color:#afd9ff;background:#24384f;border-color:#3b5c7c}
+ button.held,.pad button.held{background:#515970;box-shadow:inset 0 3px 5px #0008;color:white}
+ .actions button.held{filter:brightness(1.25);box-shadow:0 0 0 3px #0d1018,inset 0 3px 6px #0006}
+ main.wide{grid-template-columns:var(--side) minmax(0,1fr) var(--side);grid-template-rows:var(--aux) 1fr var(--aux);padding:var(--space) 0;background:linear-gradient(90deg,#1c202c,#10121a 35% 65%,#1c202c)}
+ main.wide canvas{grid-area:1/2/-1/3;max-width:100%;max-height:100%;object-fit:contain}
+ .wide .pad{grid-area:2/1}.wide .actions{grid-area:2/3}
+ .wide .bar{display:contents}
+ .wide .bar button{width:calc(100% - var(--space) * 2);max-width:168px;font-size:clamp(12px,1.8vw,16px)}
+ .wide [data-key="tab"]{grid-area:1/1}.wide [data-key="enter"]{grid-area:1/3}
+ .wide [data-key="shift"]{grid-area:3/1}
+ .wide .bar button:is([data-key="m"],.full){grid-area:3/3;width:calc(50% - var(--space) * .75);max-width:none}
+ .wide .bar button[data-key="m"]{justify-self:start;margin-left:calc(var(--space) * .5)}
+ .wide .bar .full{justify-self:end;margin-right:calc(var(--space) * .5)}
+ #fullHint{position:absolute;z-index:1;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#141c2df5;border:1px solid #556780;color:white;padding:12px 16px;line-height:1.6;border-radius:8px;pointer-events:none}
+}
+main.fullgame .bar{grid-template-columns:1.1fr 1fr 1.45fr .95fr .85fr;gap:clamp(4px,1.2vw,10px)}
+main.fullgame .bar button{min-width:0;font-size:clamp(12px,3.35vw,15px)}
+main.fullgame .bar :is([data-key="tab"],[data-key="enter"]){font:600 clamp(11px,3.1vw,14px) system-ui;letter-spacing:.02em;border-radius:24px;background:#242c3b}
+main.fullgame .bar [data-key="auto"]{font-weight:600;color:#d5ebff;background:#203d59}
+main.fullgame .bar [data-key="auto"][aria-pressed=true]{background:#175542;color:#bbffdf;border-color:#56bf94}
+main.fullgame.wide .bar [data-key="tab"]{grid-area:3/1}
+main.fullgame.wide .bar [data-key="enter"]{grid-area:3/3}
+main.fullgame.wide .bar [data-key="auto"]{grid-area:1/3}
+main.fullgame.wide .bar :is([data-key="settings"],.full){grid-area:1/1;width:calc(50% - var(--space) * .8);font-size:clamp(12px,1.7vw,15px)}
+main.fullgame.wide .bar [data-key="settings"]{justify-self:start;margin-left:calc(var(--space) * .5)}
+main.fullgame .bar button.held{background:#515970}
+@media (pointer:coarse),(max-width:760px){
+ main.fullgame:not(.wide){
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-template-rows:var(--tools) var(--screen) calc(var(--aux) + 2 * var(--space)) minmax(0,1fr);
+  background:linear-gradient(#090b10 0 calc(var(--tools) + var(--screen)),#1c202c calc(var(--tools) + var(--screen)),#141721)
+ }
+ .fullgame:not(.wide) canvas{grid-area:2/1/3/-1}
+ .fullgame:not(.wide) .bar{display:contents}
+ .fullgame:not(.wide) .bar button{width:calc(100% - var(--space) * 1.5);max-width:180px}
+ .fullgame:not(.wide) .bar :is(.full,[data-key="settings"]){width:min(90px,85%);height:min(42px,calc(var(--tools) - 6px));background:#182130}
+ .fullgame:not(.wide) [data-key="settings"]{grid-area:1/1/2/3;justify-self:start;margin-left:var(--space)}
+ .fullgame:not(.wide) .bar .full{grid-area:1/5/2/7;justify-self:end;margin-right:var(--space)}
+ .fullgame:not(.wide) .bar [data-key="tab"]{grid-area:3/1/4/3}
+ .fullgame:not(.wide) .bar [data-key="auto"]{grid-area:3/3/4/5}
+ .fullgame:not(.wide) .bar [data-key="enter"]{grid-area:3/5/4/7}
+ .fullgame:not(.wide) .pad{grid-area:4/1/5/4}
+ .fullgame:not(.wide) .actions{grid-area:4/4/5/7}
+}
+button[data-key="auto"]{border:1px solid #6085a8;border-radius:8px;color:#c1e2ff}
+main button[data-key="auto"][aria-pressed=true]{background:#175542;color:#bbffdf;border-color:#56bf94}
+#roleList select{max-width:60%;font-size:14px}
+#roleList summary{padding:12px 0;cursor:pointer;color:#acd2ff}
+#roleList label{min-height:44px}
+dialog{width:min(380px,94vw);max-height:90dvh;box-sizing:border-box;background:#171d29;border:1px solid #536078;color:#f2f4f8;border-radius:12px;padding:0 16px 12px;box-shadow:0 20px 60px #0009;overflow:auto}
+dialog [hidden]{display:none}
+dialog .settingsTop{position:sticky;top:0;background:#171d29;padding:8px 0 10px}
+#settings[open]{display:flex;flex-direction:column;height:min(620px,90vh);height:min(620px,90dvh);overflow:hidden}
+#settings .settingsTop{position:static;flex:none}
+#settingsBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+dialog .settingsTabs{display:grid;grid-template-columns:.7fr repeat(3,1fr);gap:4px;margin-top:6px}
+#dropPane table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#dropPane :is(th,td){padding:7px 4px;border-bottom:1px solid #303a4d;text-align:left}
+#dropPane th,#dropCount{color:#a6cbff}
+#dropPane :is(th,td):last-child{text-align:right}
+#dropPane p{line-height:1.6;margin:8px 0}
+#dropPane summary{cursor:pointer;color:#a6cbff}
+@media(max-width:370px){dialog .settingsTabs button[aria-controls]{font-size:12px}}
+dialog .settingsTabs button{padding:10px 1px;white-space:nowrap;font-size:14px;color:#c6cee1}
+dialog .settingsTabs button[aria-pressed=true]{background:#a6cbff;color:#132039;font-weight:700}
+dialog::backdrop{background:#06080d99}
+dialog header,dialog label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+dialog header{font-size:18px;font-weight:600}
+dialog label{border-top:1px solid #303a4d}
+dialog input{width:19px;height:19px;accent-color:#89bcff}
+dialog button{background:#2c374a;padding:8px 12px;border-radius:6px}
+dialog small{display:block;color:#b6c3d8;margin:6px 0 14px;line-height:1.6}
+dialog fieldset{border:1px solid #46536b;margin:8px 0;padding:6px 12px;display:flex;justify-content:space-between;border-radius:8px}
+dialog fieldset label{gap:5px;border:0;min-height:36px;cursor:pointer}
+dialog fieldset label:has(:checked){color:#9bcaff;font-weight:bold}
+dialog input{margin:0}
+dialog select{font:inherit;color:inherit;background:#2c374a;border:1px solid #576b88;border-radius:6px;padding:6px 10px}
+#nativeSettings{display:grid;grid-template-columns:auto auto;row-gap:4px;padding-bottom:12px}
+#nativeSettings .waitRow{grid-column:1/-1;border-top:1px solid #303a4d}
+#gameWait,#speedSetting{display:block;width:100%;height:32px;margin:0;touch-action:pan-y}
+#waitValue,#speedValue,#allLabel{color:#a6cbff;font-weight:600}
+.speedTicks{display:flex;justify-content:space-between;margin:0 9px;color:#b6c3d8;font-size:12px}
+.speedTicks span{width:0;display:flex;justify-content:center}
+#battlePane .modGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#battlePane label{min-height:44px;gap:5px;cursor:pointer}
+#battlePane input{flex:none}
+.modGrid label{padding:5px 8px;border:1px solid #374358;border-radius:7px;font-size:13px}
+.modGrid label:has(:checked){background:#20334a;border-color:#52739a}
+#editRoles{background:#a6cbff;color:#132039;font-weight:700;padding:6px 3px}
+#battlePane details{margin-top:10px;color:#b6c3d8}
+#battlePane summary{padding:6px 0;cursor:pointer}
+#battlePane small{margin:6px 0}
+@media (orientation:landscape) and (max-height:500px){
+ #settings[open]{width:min(640px,94vw);height:96vh;height:96dvh;max-height:96dvh}
+ #battlePane .modGrid:last-of-type{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #settings .settingsTop{padding:2px 0 6px}
+ #settings header{min-height:36px}
+ #settings .settingsTabs{margin-top:2px}
+ #settings .settingsTabs button{padding:7px 1px}
+}
+button[data-key=settings][data-active=yes]{color:#ffcf66}
+</style></head>
+<body><main><canvas id="screen" width="512" height="480" aria-label="圣火徽章外传"></canvas>
+<button id="jpGame" hidden>日版全篇</button>
+<nav><span><b>↑↓←→</b>移动</span><button data-key="z"><b>Z</b>确定</button><button data-key="x"><b>X</b>返回</button><button data-key="l">片头中文</button><button data-key="resume">直接继续</button><button data-key="enter"><b>Enter</b>菜单</button><button data-key="shift"><b>Shift</b>加速</button><button data-key="m"><b>M</b><span class="audioLabel">声音</span></button><button data-key="f"><b>F</b>全屏</button></nav>
+<div class="bar"><button data-key="tab">换人</button><button data-key="enter">菜单</button><button data-key="shift" id="pace">速度 ×1</button><button data-key="m" class="audioLabel">声音</button><button data-key="f" class="full" aria-pressed="false">全屏</button></div>
+<div id="fullHint" role="status" hidden></div>
+<div class="pad"><button data-key="arrowup" aria-label="上">▲</button><button data-key="arrowleft" aria-label="左">◀</button><button data-key="arrowright" aria-label="右">▶</button><button data-key="arrowdown" aria-label="下">▼</button></div>
+<div class="actions"><button data-key="x"><strong>B</strong>返回</button><button data-key="z"><strong>A</strong>确定</button></div>
+<dialog id="settings">
+ <div class="settingsTop">
+  <header>设置<button id="closeSettings">完成</button></header>
+  <div class="settingsTabs" role="group" aria-label="设置分类">
+   <button aria-controls="generalPane" aria-pressed="true">常用</button>
+   <button aria-controls="battlePane" aria-pressed="false">战斗外挂</button>
+   <button aria-controls="chapterPane" aria-pressed="false">章节跳转</button>
+   <button aria-controls="dropPane" aria-pressed="false">掉落说明</button>
+  </div>
+ </div>
+ <div id="settingsBody">
+ <div id="generalPane">
+ <label>总声音<input id="soundSetting" type="checkbox" checked></label>
+ <fieldset id="nativeSettings"><legend>原版游戏设置</legend>
+ <label>游戏音效与音乐<input id="gameSound" type="checkbox" checked></label>
+ <label>战斗动画<input id="gameAnimation" type="checkbox" checked></label>
+ <div class="waitRow">
+  <label for="gameWait">等待时间<output id="waitValue" for="gameWait">3 · 默认</output></label>
+  <input type="range" id="gameWait" min="1" max="5" step="1" value="3">
+  <div class="speedTicks" aria-hidden="true"><span>快</span><span>2</span><span>3</span><span>4</span><span>慢</span></div>
+ </div>
+ </fieldset>
+ <label for="speedSetting">游戏倍速<output id="speedValue" for="speedSetting">1×</output></label>
+ <input type="range" id="speedSetting" min="1" max="4" step="1" value="1" aria-valuetext="1×">
+ <div class="speedTicks" aria-hidden="true"><span>1×</span><span>2×</span><span>3×</span><span>4×</span></div>
+ <small>声音和光标连移保持原速，操作时游戏继续加速。</small>
+ <fieldset><legend id="currentLanguage">当前语言</legend>
+  <label><input type="radio" name="locale" value="zh">简体中文</label>
+  <label><input type="radio" name="locale" value="original">日本語</label>
+ </fieldset>
+ <small>切换语言会重启游戏，请先记录进度。</small>
+ <button id="resetSettings">恢复默认设置</button>
+ <small id="saveNotice" role="status">设置自动保存在当前浏览器。</small>
+ </div>
+ <div id="battlePane" hidden>
+ <div class="modGrid">
+ <label>自动战斗 MOD<input id="tacticsSetting" type="checkbox"></label>
+ <button id="editRoles">按角色设置战术 ›</button>
+ </div>
+ <label id="allLabel">全选战斗外挂<input id="allSetting" type="checkbox"></label>
+ <div class="modGrid">
+ <label>人物血条<input id="hpSetting" type="checkbox"></label>
+ <label>我方锁血<input id="lockSetting" type="checkbox"></label>
+ <label>固定 100 经验<input id="expSetting" type="checkbox"></label>
+ <label>成长率 100%<input id="growthSetting" type="checkbox"></label>
+ <label>天使戒指<input id="ringSetting" type="checkbox"></label>
+ <label>允许战斗撤退<input id="retreatSetting" type="checkbox"></label>
+ </div>
+ <details><summary>外挂说明</summary>
+ <small>开启自动战斗 MOD 后，游戏内「突击」按角色战术执行。画面外的自动战斗按钮负责连续回合。</small>
+ <small>天使戒指让升级时成长成功的属性加 2。与装备不叠加，保留属性上限。</small>
+ <small>允许撤退时，有退路即可确认撤退。保留原版强制撤退和特殊战斗限制。</small>
+ </details>
+ </div>
+ <div id="dropPane" hidden>
+  <p id="dropCount" role="status"></p>
+  <table aria-label="随机掉落表"><thead><tr><th>敌人</th><th>道具</th><th>名义掉率</th></tr></thead>
+  <tbody id="dropRows"></tbody></table>
+  <p>掉落表和判定规则来自日版原版 ROM 的逆向汇编源码。表中列的是按源码门槛估算的名义掉率。</p>
+  <p><strong>0.01% 就是万分之一。</strong>例如盗贼掉天使戒指，要连续通过两次 1% 的判定，按独立概率估算为 1% × 1% = 0.01%。</p>
+  <p>两队、所有随机道具共用额度。固定战利品不计入，卖掉或丢弃也不会返还次数。</p>
+  <p id="dropCaps"></p>
+  <small>例如第一章随机拿到两面钢盾，本章就不会再随机掉落。第二章还能再拿两件。</small>
+  <p><strong>召唤兵击杀也会占用额度吗？</strong>圣女召唤的士兵击倒丧尸时，只有成功触发随机掉落钢盾，才会扣掉 1 件额度。即使最后没拿到钢盾，额度也已扣除。</p>
+  <small>日版汇编 L069CE4 调用 L06AA62，掉落成功后先执行 INC $6E8D 增加累计次数，再由 L069DA9 处理道具归属。</small>
+  <details><summary>击倒一万个盗贼就一定掉吗？</summary>
+   <p>没有保底。假设每次都有剩余额度、没有固定战利品，且每次判定相互独立，平均要击倒 10,000 个盗贼才掉一枚天使戒指。击倒 10,000 个后，至少掉一枚的概率约为 63.2%。</p>
+   <small>源码依据为掉落判定 L06AA62、掉落表 $F225 和随机数例程 L0FC068。原版使用 8 位随机数，第二次判定还受帧计数影响，实际频率可能与估算值有差异。</small>
+  </details>
+ </div>
+ <div id="chapterPane" hidden>
+ <label>起始章节<select id="chapterSetting">
+   <option value="2">第二章</option>
+   <option value="3">第三章</option><option value="4">第四章</option>
+   <option value="5">第五章</option>
+ </select></label>
+ <label>存档位置<select id="slotSetting"><option value="0">记录 1</option><option value="1">记录 2</option></select></label>
+ <small>使用普通难度和初始人物。只跳转一次，之后按正常流程记录和继续游戏。</small>
+ <button id="jumpChapter">从章首开始</button>
+ </div>
+ </div>
+ </dialog>
+ <dialog id="tactics">
+  <div class="settingsTop"><header>自动战斗战术<button id="rolesDone">完成</button></header>
+   <small>初始职业为村民、佣兵、剑士的角色默认突击，其余默认安全待命。转职不改变默认战术，手动选择自动保存。</small>
+  </div>
+  <div id="roleList"></div>
+ </dialog>
+</main><script>/*GAME*/</script></body></html>
