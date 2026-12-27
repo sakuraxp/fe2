@@ -1,0 +1,12 @@
+/*
+!/README.md
+!/.gitignore
+!/init.mjs
+!/PC/
+/PC/*
+!/PC/page.html
+!/PC/*.js
+!/PC/tools/
+/PC/tools/*
+!/PC/tools/*.mjs
+!/PC/tools/glyphs.ps1
