@@ -1,7 +1,7 @@
 // Chapter shortcuts consume only the persistent writes of selected scripts.
 // Normal play still uses the translated dispatchers in banks 7, 9, 10 and 13.
 import fs from 'node:fs';
-const rom=fs.readFileSync('日文原版rom/Fire Emblem Gaiden (Japan).nes');
+import {linked as rom} from './translate.mjs';
 const bank=n=>rom.subarray(16+n*16384,16+(n+1)*16384);
 const a=bank(10),d=bank(13),f=bank(15),world=bank(7);
 const ptr=(b,p)=>b.readUInt16LE(p&0x3fff);
@@ -32,7 +32,7 @@ for(let p=0xb61b;p<ptr(d,0xb61b);p+=2){
 }
 // L0D9550 switches text banks at the CMP operand. Keep the order and
 // actor slot even where multiple scripts share one translated line.
-const catalog=['exe','ini'].every(ext=>fs.existsSync('中文汉化版/圣火徽章外传.'+ext))&&JSON.parse(fs.readFileSync('PC/languages/zh-CN.catalog.json','utf8'));
+const catalog=!fs.existsSync('zh-CN.json')&&['exe','ini'].every(ext=>fs.existsSync('中文汉化版/圣火徽章外传.'+ext))&&JSON.parse(fs.readFileSync('PC/languages/zh-CN.catalog.json','utf8'));
 const split=d[d.indexOf(0xc9,0x1550)+1];
 for(const script of Object.values(scripts)){
  script.dialogue=script.commands.filter(([,op])=>op>>4===3).map(([actor,,id])=>{
@@ -122,4 +122,16 @@ for(let p=dropTable&0x3fff;p<f.length&&f[p]!==255;p+=3){
  drops.push({unit,item,threshold,enemy:catalogName('enemyNames',(unit&127)-1),
   reward:catalogName('items',item),percent:Number((100*probability).toFixed(4))})
 }
-export const storyData={replay,joins,drops,caps};
+// Use the same WLA labels as the original name and item pointer tables.
+const source15=fs.readFileSync('日文原版rom/fe2/src/bank015.asm','utf8');
+const strings=new Map([...source15.matchAll(/^L0F([0-9A-F]{4}):[ \t]*(?:;[^\r\n]*)?\s*\.STRINGMAP script_jp, "([^"]*)"/gm)].map(([,a,t])=>[parseInt(a,16),t]));
+const jpName=(table,i)=>strings.get(ptr(f,table+2*i))||'#'+(i+1);
+const namesJP=Array.from({length:43},(_,i)=>jpName(0xdea9,i));
+for(const drop of drops){
+ drop.enemyJP=jpName(0xdfba,(drop.unit&127)-1);
+ drop.rewardJP=jpName(0xdcad,drop.item)
+}
+// Battle step table, including both player and enemy phase dispatch.
+const duelSteps=[];
+for(let step=0;step<64;step++)if([0x9cfc,0x9d1d,0x9d28].includes(ptr(combat,0x8e69+step*2)))duelSteps.push(step);
+export const storyData={replay,joins,drops,caps,namesJP,duelSteps};

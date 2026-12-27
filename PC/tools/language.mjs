@@ -7,7 +7,7 @@ fs.mkdirSync(dir,{recursive:true});
 const exe=fs.readFileSync('中文汉化版/圣火徽章外传.exe');
 const base=exe.indexOf(Buffer.from([78,69,83,26,16,16,162,0]));
 if(base<0)throw Error('Missing localized cartridge');
-const jp=fs.readFileSync('日文原版rom/Fire Emblem Gaiden (Japan).nes');
+import {linked as jp} from './translate.mjs';
 const zh=Buffer.from(exe.subarray(base,base+jp.length));
 const gb=new TextDecoder('gbk'),glyphs=Array.from({length:10},(_,page)=>
  Array.from({length:144},(_,i)=>{

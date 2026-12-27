@@ -80,27 +80,56 @@ main.fullgame .bar button.held{background:#515970}
 }
 button[data-key="auto"]{border:1px solid #6085a8;border-radius:8px;color:#c1e2ff}
 main button[data-key="auto"][aria-pressed=true]{background:#175542;color:#bbffdf;border-color:#56bf94}
+#roleBatch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0}
+#roleBatch button{padding:7px 1px;font-size:clamp(11px,3.4vw,13px);min-width:0;min-height:36px}
+#roleBatch button[aria-pressed=true]{background:#a6cbff;color:#132039}
+#tactics .settingsTop{z-index:2;padding-bottom:3px}
 #roleList select{max-width:60%;font-size:14px}
 #roleList summary{padding:12px 0;cursor:pointer;color:#acd2ff}
 #roleList label{min-height:44px}
 dialog{width:min(380px,94vw);max-height:90dvh;box-sizing:border-box;background:#171d29;border:1px solid #536078;color:#f2f4f8;border-radius:12px;padding:0 16px 12px;box-shadow:0 20px 60px #0009;overflow:auto}
+dialog :is(p,small,summary){text-align:left}
 dialog [hidden]{display:none}
 dialog .settingsTop{position:sticky;top:0;background:#171d29;padding:8px 0 10px}
 #settings[open]{display:flex;flex-direction:column;height:min(620px,90vh);height:min(620px,90dvh);overflow:hidden}
 #settings .settingsTop{position:static;flex:none}
 #settingsBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-dialog .settingsTabs{display:grid;grid-template-columns:.7fr repeat(3,1fr);gap:4px;margin-top:6px}
+#settingsBody{scroll-padding-block:8px}
+#settings :is(button,input,select,summary):focus-visible,#tactics :is(button,select,summary):focus-visible{outline:2px solid #ffcf66;outline-offset:-2px}
+#settings :is(#resetSettings,#jumpChapter){width:100%;min-height:42px;margin-top:8px}
+#settings #jumpChapter{background:#a6cbff;color:#132039;font-weight:700}
+#settings #resetSettings{background:transparent;border:1px solid #536078}
+#settingsBody small,#tactics small,#dropPane{font-size:14px;line-height:1.55}
+#settingsBody small,#tactics small{margin:6px 0 10px}
+#settings .modGrid label{box-sizing:border-box;margin:0;text-align:left}
+#settings .modGrid label:last-child:nth-child(odd){grid-column:1/-1}
+#settings .tacticsRow label{grid-column:auto}
+html:lang(ja) dialog .settingsTabs{grid-template-columns:.6fr 1fr .8fr 1.18fr .82fr}
+@media(max-width:370px){
+ dialog#settings,dialog#tactics{padding-inline:10px}
+ #settings .modGrid label{padding-inline:5px;font-size:12px}
+ #settings .modGrid label input{width:17px;height:17px}
+ #settings #nativeSettings{font-size:13px;padding-inline:7px}
+ #settings #editRoles{font-size:12px}
+}
+dialog .settingsTabs{display:grid;grid-template-columns:minmax(0,.65fr) repeat(3,minmax(0,1fr)) minmax(0,.65fr);gap:4px;margin-top:6px}
 #dropPane table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 #dropPane :is(th,td){padding:7px 4px;border-bottom:1px solid #303a4d;text-align:left}
 #dropPane th,#dropCount{color:#a6cbff}
 #dropPane :is(th,td):last-child{text-align:right}
 #dropPane p{line-height:1.6;margin:8px 0}
-#dropPane summary{cursor:pointer;color:#a6cbff}
+.versions{font-size:13px;margin:8px 0}.versions summary,#dropPane summary{cursor:pointer;color:#a6cbff}
 @media(max-width:370px){dialog .settingsTabs button[aria-controls]{font-size:12px}}
 dialog .settingsTabs button{padding:10px 1px;white-space:nowrap;font-size:14px;color:#c6cee1}
 dialog .settingsTabs button[aria-pressed=true]{background:#a6cbff;color:#132039;font-weight:700}
 dialog::backdrop{background:#06080d99}
 dialog header,dialog label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+#closeSettings,#rolesDone{font:26px/1 system-ui;width:40px;height:40px;min-width:0;padding:0}
+:is(#helpPane,#battlePane details){font-size:14px;line-height:1.55}
+:is(#helpPane,#battlePane details) summary{cursor:pointer;color:#a6cbff;padding:7px 0}
+:is(#helpPane,#battlePane details) p{margin:6px 0}
+#settings .settingsTabs button{min-width:0;font-size:clamp(11px,3.45vw,13px)}
+
 dialog header{font-size:18px;font-weight:600}
 dialog label{border-top:1px solid #303a4d}
 dialog input{width:19px;height:19px;accent-color:#89bcff}
@@ -111,24 +140,36 @@ dialog fieldset label{gap:5px;border:0;min-height:36px;cursor:pointer}
 dialog fieldset label:has(:checked){color:#9bcaff;font-weight:bold}
 dialog input{margin:0}
 dialog select{font:inherit;color:inherit;background:#2c374a;border:1px solid #576b88;border-radius:6px;padding:6px 10px}
+#chapterPane fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;padding:0;min-width:0;margin:12px 0}
+#chapterPane legend{padding:0 0 7px;color:#b6c3d8}
+#chapterPane label{justify-content:flex-start;min-height:48px;border:1px solid #46536b;border-radius:8px;padding:0 10px;gap:8px;font-size:14px}
+#chapterPane input{flex:none;width:17px;height:17px}
+#chapterPane label:has(:checked){background:#20334a;border-color:#89bcff}
+@media(max-width:370px){#chapterPane label{font-size:13px;padding:0 5px;gap:4px}}
+#chapterSetting label:first-of-type{grid-column:1/-1}
+@media(min-width:560px) and (max-height:500px){#chapterPane #chapterSetting{grid-template-columns:repeat(5,minmax(0,1fr))}#chapterSetting label:first-of-type{grid-column:auto}#chapterPane label{min-height:38px;padding:0 4px;gap:3px;font-size:13px}}
 #nativeSettings{display:grid;grid-template-columns:auto auto;row-gap:4px;padding-bottom:12px}
 #nativeSettings .waitRow{grid-column:1/-1;border-top:1px solid #303a4d}
 #gameWait,#speedSetting{display:block;width:100%;height:32px;margin:0;touch-action:pan-y}
 #waitValue,#speedValue,#allLabel{color:#a6cbff;font-weight:600}
 .speedTicks{display:flex;justify-content:space-between;margin:0 9px;color:#b6c3d8;font-size:12px}
-.speedTicks span{width:0;display:flex;justify-content:center}
+.speedTicks span{white-space:nowrap;width:0;display:flex;justify-content:center}
 #battlePane .modGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #battlePane label{min-height:44px;gap:5px;cursor:pointer}
 #battlePane input{flex:none}
+.tacticsRow{margin-top:6px}
 .modGrid label{padding:5px 8px;border:1px solid #374358;border-radius:7px;font-size:13px}
 .modGrid label:has(:checked){background:#20334a;border-color:#52739a}
 #editRoles{background:#a6cbff;color:#132039;font-weight:700;padding:6px 3px}
 #battlePane details{margin-top:10px;color:#b6c3d8}
 #battlePane summary{padding:6px 0;cursor:pointer}
-#battlePane small{margin:6px 0}
+
 @media (orientation:landscape) and (max-height:500px){
  #settings[open]{width:min(640px,94vw);height:96vh;height:96dvh;max-height:96dvh}
- #battlePane .modGrid:last-of-type{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #settings #battlePane .modGrid:not(.tacticsRow){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #settings #battlePane .modGrid:not(.tacticsRow) label:last-child{grid-column:auto}
+ #settings #battlePane .modGrid label{font-size:12px;padding-inline:4px;min-height:37px}
+ #battlePane #allLabel{min-height:35px}
  #settings .settingsTop{padding:2px 0 6px}
  #settings header{min-height:36px}
  #settings .settingsTabs{margin-top:2px}
@@ -143,14 +184,16 @@ button[data-key=settings][data-active=yes]{color:#ffcf66}
 <div id="fullHint" role="status" hidden></div>
 <div class="pad"><button data-key="arrowup" aria-label="上">▲</button><button data-key="arrowleft" aria-label="左">◀</button><button data-key="arrowright" aria-label="右">▶</button><button data-key="arrowdown" aria-label="下">▼</button></div>
 <div class="actions"><button data-key="x"><strong>B</strong>返回</button><button data-key="z"><strong>A</strong>确定</button></div>
+
 <dialog id="settings">
  <div class="settingsTop">
-  <header>设置<button id="closeSettings">完成</button></header>
+  <header><span>设置</span><button id="closeSettings" aria-label="关闭设置">×</button></header>
   <div class="settingsTabs" role="group" aria-label="设置分类">
    <button aria-controls="generalPane" aria-pressed="true">常用</button>
-   <button aria-controls="battlePane" aria-pressed="false">战斗外挂</button>
+   <button aria-controls="battlePane" aria-pressed="false">辅助功能</button>
    <button aria-controls="chapterPane" aria-pressed="false">章节跳转</button>
-   <button aria-controls="dropPane" aria-pressed="false">掉落说明</button>
+   <button aria-controls="dropPane" aria-pressed="false">稀有掉率</button>
+   <button aria-controls="helpPane" aria-pressed="false">帮助</button>
   </div>
  </div>
  <div id="settingsBody">
@@ -175,27 +218,80 @@ button[data-key=settings][data-active=yes]{color:#ffcf66}
  </fieldset>
  <small>切换语言会重启游戏，请先记录进度。</small>
  <button id="resetSettings">恢复默认设置</button>
+
  <small id="saveNotice" role="status">设置自动保存在当前浏览器。</small>
  </div>
  <div id="battlePane" hidden>
- <div class="modGrid">
- <label>自动战斗 MOD<input id="tacticsSetting" type="checkbox"></label>
- <button id="editRoles">按角色设置战术 ›</button>
- </div>
- <label id="allLabel">全选战斗外挂<input id="allSetting" type="checkbox"></label>
+ <label id="allLabel">全选<input id="allSetting" type="checkbox"></label>
  <div class="modGrid">
  <label>人物血条<input id="hpSetting" type="checkbox"></label>
+ <label>敌方攻击范围<input id="enemyRangeSetting" type="checkbox"></label>
+ <label>我方攻击范围<input id="allyRangeSetting" type="checkbox"></label>
  <label>我方锁血<input id="lockSetting" type="checkbox"></label>
- <label>固定 100 经验<input id="expSetting" type="checkbox"></label>
+ <label>经验固定 100<input id="expSetting" type="checkbox"></label>
  <label>成长率 100%<input id="growthSetting" type="checkbox"></label>
- <label>天使戒指<input id="ringSetting" type="checkbox"></label>
- <label>允许战斗撤退<input id="retreatSetting" type="checkbox"></label>
+ <label>天使戒指效果<input id="ringSetting" type="checkbox"></label>
+ <label>跳过战斗画面<input id="skipSetting" type="checkbox"></label>
+ <label>跳过遭遇战<input id="caveSetting" type="checkbox"></label>
+ <label>取消转职等级限制<input id="promotionSetting" type="checkbox"></label>
+ <label>村民自选职业<input id="jobSetting" type="checkbox"></label>
+ <label>强制撤退<input id="retreatSetting" type="checkbox"></label>
+ <label>成年人不做选择题<input id="bothSetting" type="checkbox"></label>
  </div>
- <details><summary>外挂说明</summary>
- <small>开启自动战斗 MOD 后，游戏内「突击」按角色战术执行。画面外的自动战斗按钮负责连续回合。</small>
- <small>天使戒指让升级时成长成功的属性加 2。与装备不叠加，保留属性上限。</small>
- <small>允许撤退时，有退路即可确认撤退。保留原版强制撤退和特殊战斗限制。</small>
+ <div class="modGrid tacticsRow">
+ <label>按战术自动战斗<input id="tacticsSetting" type="checkbox"></label>
+ <button id="editRoles">按角色设置战术 ›</button>
+ </div>
+  <details open><summary>辅助功能说明</summary>
+ <p><strong>人物血条</strong>　在战场上显示角色的剩余血量。</p>
+ <p><strong>敌方攻击范围</strong>　光标指向敌人时显示该敌人的范围。战场上按 START（Enter）切换全体敌方范围，再按一次恢复单体预览。蓝色表示可移动，橘红色表示移动后还能攻击的外围。按常规移动和射程估算，不含传送等特殊行动。</p>
+ <p><strong>我方攻击范围</strong>　光标停在我方角色上时，显示该角色的移动和攻击范围。全体敌方范围开启时暂停单体预览。</p>
+ <p><strong>我方锁血</strong>　我方角色在交战时不会损失血量。</p>
+ <p><strong>经验固定 100</strong>　每次获得经验时固定为 100 点。</p>
+ <p><strong>成长率 100%</strong>　升级时各项属性必定成长，仍受属性上限限制。</p>
+ <p><strong>天使戒指效果</strong>　升级时成长的属性加 2，与戒指装备不叠加，保留属性上限。</p>
+ <p><strong>跳过战斗画面</strong>　保留战斗判定、经验和掉落。需要确认剧情时暂停快进。</p>
+ <p><strong>跳过遭遇战</strong>　跳过洞窟和墓地的普通遇敌。剧情战和派到墓地的敌军仍需交战。</p>
+ <p><strong>取消转职等级限制</strong>　在神像转职时免除等级要求，保留职业路线和主角的剧情条件。</p>
+ <p><strong>村民自选职业</strong>　在神像用上下键选职业，按 A 后核对人名和职业，再按 A 确认。按 B 跳过当前村民。等级要求由「取消转职等级限制」单独控制。</p>
+ <p><strong>强制撤退</strong>　在战场按 SELECT（Tab）打开菜单，选撤退并确认，按本关回合到期结算。无回合上限的地图保留原规则。</p>
+ <p><strong>成年人不做选择题</strong>　沙漠选路或开箱前开启，可分别招募迪恩和索尼娅、领取圣盾和银盾。已错过的奖励不会补发。开箱需有人空手，两队道具袋合计 40 格。</p>
+ <p><strong>按战术自动战斗</strong>　游戏内的自动战斗按角色战术执行。画面外的「连续战斗」按钮可连续执行多个回合。</p>
  </details>
+
+ </div>
+ <div id="helpPane" hidden>
+ <details open><summary>操作说明</summary>
+ <p>方向键移动，Z 确定，X 返回。Enter 对应 START，Tab 对应 SELECT。</p>
+ <p>战场自由移动光标时，按 START（Enter）切换全体敌方范围，无需开启单体辅助。蓝色为移动格，橘红色为攻击外围。</p>
+ <p>探索时按住方向靠近目标即可交谈或调查。若片头无声，轻触画面即可开启声音。</p></details>
+
+  <details><summary>外传趣闻（含剧情提示）</summary>
+ <p><strong>谁借走了阿鲁姆的头像？</strong></p>
+ <p>日版有两个叫福尔斯的人。平常加入的 0C 是 4 级士兵，18 却是 5 级圣骑士。两人魔防都是 5，成长率也各有一套。</p>
+ <p>把 18 交给原版头像程序，出现的竟是转职后的阿鲁姆。两人连配色都一样。FireEdit 把这条记录标为「图像错」。目前没找到 18 的正常招募事件，也没有证据说明他原本要扮演谁。</p>
+ <p><strong>克雷贝消失的 1 点魔防</strong></p>
+ <p>魔防表里，0A 是 1，0B 是 0。招募时明明取了第 0B 条记录，入队后魔防却是 1。秘密藏在记录的第一个字节里，两条记录写的人物编号都是 0A。</p>
+ <p>让赛莉卡队执行同一段招募程序，结果也一样。换的是入队的一方，人物编号仍是 0A。</p>
+ <p><strong>沙漠里的二选一</strong></p>
+ <p>迪恩和索尼娅各有一段加入对话。大地图分支会隐藏其中一人，招募任意一人又会同时关闭两段对话。即使让两人一起现身，第二人也不会因此加入。</p>
+ <p><strong>全员到齐，还空几位？</strong></p>
+ <p>两队共用 35 个人物位置。原版全员存活且招齐时共 31 人，空 4 位。开启「成年人不做选择题」让迪恩和索尼娅都加入，最多 32 人，还空 3 位。</p>
+ <p><strong>召唤兵住在哪儿？</strong></p>
+ <p>召唤兵只占我方战场的 20 个位置。若已有 16 人在场，最多还能容下 4 个召唤兵。阵亡的幻影会让出位置。</p>
+ <p><strong>两只道具袋，怎么共用一个仓库？</strong></p>
+ <p>两队的道具袋在内存里连成一排，共 40 格。阿鲁姆队放前面，赛莉卡队紧随其后。比如前者存了 25 件，后者就最多能存 15 件。角色随身携带的道具另算。</p>
+ <p>阿鲁姆队每存入一件，赛莉卡队的物品就整体后移一格。两队各自记录件数，共用容量不代表随时能取用对方的物品。</p>
+ <p><strong>道具全收，40 格够用吗？</strong></p>
+ <p>不算随机掉落，原版最多收齐 34 件固定道具，包括剑 8 把、枪 7 支、弓 4 张、盾 7 面、戒指 8 枚。这个总数包括两面龙盾和最终战的魔道戒指。</p>
+ <p>开启「成年人不做选择题」后最多 36 件。除了多开一只盾牌宝箱，沙漠中战败的一方入队时还会再带一件装备。打败迪恩可得两把勇者之剑，打败索尼娅可得两面钢盾。</p>
+ <p>如果再拿满 10 件随机掉落，原版共 44 件，双收共 46 件。分别让至少 4 人或 6 人随身携带一件，剩下的就能放进两队共用的 40 格道具袋。</p>
+ <p>资料来自日版 ROM、minirop/fe2 反汇编和 FireEdit。编号均为十六进制。</p></details>
+ <details><summary>怎样开启 Easy 模式？</summary>
+ <p>新游戏选好记录位置后，先别确认。PC 按住 Tab 和 Enter，再按 Z。手机同时按住 SELECT 和 START，再用另一根手指按 A。</p>
+ <p>出现难度菜单后松开按键，选第二项 Easy 并确认。继续游戏会沿用存档难度。</p>
+ <p>Easy 模式下战斗经验翻倍。从第三章起，即使两队不在同一地点，也能在道具袋菜单中取用对方的物品。两队合计容量仍是 40 件。</p></details>
+  <details open class="versions"><summary>版本说明</summary><p>v0.2（当前） · 从原版汇编生成独立 JavaScript，重写画面与声音。</p><p>v0.1 · GitHub 首发版，基于 JSNES 运行。</p></details>
  </div>
  <div id="dropPane" hidden>
   <p id="dropCount" role="status"></p>
@@ -206,28 +302,46 @@ button[data-key=settings][data-active=yes]{color:#ffcf66}
   <p>两队、所有随机道具共用额度。固定战利品不计入，卖掉或丢弃也不会返还次数。</p>
   <p id="dropCaps"></p>
   <small>例如第一章随机拿到两面钢盾，本章就不会再随机掉落。第二章还能再拿两件。</small>
-  <p><strong>召唤兵击杀也会占用额度吗？</strong>圣女召唤的士兵击倒丧尸时，只有成功触发随机掉落钢盾，才会扣掉 1 件额度。即使最后没拿到钢盾，额度也已扣除。</p>
-  <small>日版汇编 L069CE4 调用 L06AA62，掉落成功后先执行 INC $6E8D 增加累计次数，再由 L069DA9 处理道具归属。</small>
+  <p><strong>召唤兵击杀后，道具去哪了？</strong>召唤兵主动击杀或反击杀敌，战利品都会直接放入当前队伍的道具袋，不由召唤兵携带。</p>
+ <p>敌人固定携带的道具不占随机掉落额度。召唤兵击倒丧尸时，只要触发钢盾的随机掉落，就会扣掉 1 件额度。</p>
+  <small>日版汇编 L069CE4 调用 L06AA62，掉落成功后先执行 INC $6E8D 增加累计次数，L069DA9 判断击杀者，召唤兵走 L069DD1 → L0FFA89 入袋。</small>
   <details><summary>击倒一万个盗贼就一定掉吗？</summary>
    <p>没有保底。假设每次都有剩余额度、没有固定战利品，且每次判定相互独立，平均要击倒 10,000 个盗贼才掉一枚天使戒指。击倒 10,000 个后，至少掉一枚的概率约为 63.2%。</p>
    <small>源码依据为掉落判定 L06AA62、掉落表 $F225 和随机数例程 L0FC068。原版使用 8 位随机数，第二次判定还受帧计数影响，实际频率可能与估算值有差异。</small>
   </details>
  </div>
  <div id="chapterPane" hidden>
- <label>起始章节<select id="chapterSetting">
-   <option value="2">第二章</option>
-   <option value="3">第三章</option><option value="4">第四章</option>
-   <option value="5">第五章</option>
- </select></label>
- <label>存档位置<select id="slotSetting"><option value="0">记录 1</option><option value="1">记录 2</option></select></label>
- <small>使用普通难度和初始人物。只跳转一次，之后按正常流程记录和继续游戏。</small>
- <button id="jumpChapter">从章首开始</button>
+ <fieldset id="chapterSetting"><legend>起始章节</legend>
+  <label><input type="radio" name="jumpChapter" value="1" checked>第一章</label>
+  <label><input type="radio" name="jumpChapter" value="2">第二章</label>
+  <label><input type="radio" name="jumpChapter" value="3">第三章</label>
+  <label><input type="radio" name="jumpChapter" value="4">第四章</label>
+  <label><input type="radio" name="jumpChapter" value="5">第五章</label>
+ </fieldset>
+ <fieldset id="difficultySetting"><legend>游戏难度</legend>
+  <label><input type="radio" name="jumpDifficulty" value="0" checked>Normal</label>
+  <label><input type="radio" name="jumpDifficulty" value="1">Easy</label>
+ </fieldset>
+ <fieldset id="slotSetting"><legend>存档位置</legend>
+  <label><input type="radio" name="jumpSlot" value="0"><span>记录 1</span></label>
+  <label><input type="radio" name="jumpSlot" value="1"><span>记录 2</span></label>
+ </fieldset>
+ <small>使用初始人物。Easy 模式经验翻倍，第三章起两队可异地共用道具袋。只跳转一次，之后按正常流程记录和继续游戏。</small>
+ <button id="jumpChapter">从第一章开始</button>
  </div>
  </div>
  </dialog>
  <dialog id="tactics">
-  <div class="settingsTop"><header>自动战斗战术<button id="rolesDone">完成</button></header>
-   <small>初始职业为村民、佣兵、剑士的角色默认突击，其余默认安全待命。转职不改变默认战术，手动选择自动保存。</small>
+  <div class="settingsTop"><header>自动战斗战术<button id="rolesDone" aria-label="关闭战术设置">×</button></header>
+   <div id="roleBatch">
+    <button data-order="default">恢复默认</button>
+    <button data-order="charge">全部突击</button>
+    <button data-order="follow">全部集合</button>
+    <button data-order="guard">全部避险</button>
+    <button data-order="hold">全部待命</button>
+   </div>
+  </div>
+  <div><small>初始职业为村民、佣兵、剑士的角色默认突击，其余默认安全待命。转职不改变默认战术，手动选择自动保存。全部集合时，主角采用安全待命。</small>
   </div>
   <div id="roleList"></div>
  </dialog>

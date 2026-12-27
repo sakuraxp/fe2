@@ -1,12 +1,13 @@
 import fs from 'node:fs';
-import './translate.mjs';
-const zh=['exe','ini'].every(ext=>fs.existsSync('中文汉化版/圣火徽章外传.'+ext));
-if(zh)await import('./language.mjs');
+import {compileTextLayout} from './translate.mjs';
+const bundled=fs.existsSync('zh-CN.json');
+const zh=bundled||['exe','ini'].every(ext=>fs.existsSync('中文汉化版/圣火徽章外传.'+ext));
+if(zh&&!bundled)await import('./language.mjs');
 const {storyData}=await import('./story.mjs');
 const src=p=>fs.readFileSync('PC/'+p,'utf8');
 const layout=src('controls.js');
-const pack=zh?src('languages/zh-CN.json'):'{"names":[]}';
-const native=[src('generated/runtime.js'),'const chinesePack='+pack+';','const storyData='+JSON.stringify(storyData)+';',src('localize.js'),src('tactics.js'),src('debug-pad.js'),src('original.js'),layout,'bootOriginal()'].join('\n');
+const pack=bundled?JSON.stringify(JSON.parse(fs.readFileSync('zh-CN.json','utf8'))):zh?src('languages/zh-CN.json'):'{"names":[]}';
+const native=[src('generated/runtime.js'),zh?compileTextLayout(JSON.parse(pack)):'','const chinesePack='+pack+';','const storyData='+JSON.stringify(storyData)+';',src('localize.js'),src('menu.js'),src('tactics.js'),src('debug-pad.js'),src('original.js'),layout,'bootOriginal()'].join('\n');
 const page=src('page.html');
 const out='圣火徽章外传-PC.html';
 fs.writeFileSync(out,page.replace('/*GAME*/',()=>native));

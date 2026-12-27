@@ -59,12 +59,12 @@ function attachChinese(pack,cart){
   const m=cpu.mem,offset=m[battle?0x7db8:0x7db0];
   const used=m[battle?0x7db9:0x7db1],limit=m[battle?0x5a7:0x7dd0];
   if(!offset||used<=(battle?0:2)||!limit||limit>32||battle&&m[0x7dbc])return;
-  const word=p=>m[p]|m[p+1]<<8;
+  const word=p=>cpu.read(p)|cpu.read(p+1)<<8;
   const source=word(battle?0x7e:0x7c)+offset;
   const external=!battle&&source>=0x8000&&source<0xc000&&m[0x7da7];
-  const data=external?cart:m;
-  const pos=external?16+m[0x7da7]*16384+source-0x8000:source;
-  if(data[pos]!==0xec)return;
+  const read=p=>external&&p>=0x8000&&p<0xc000?cart[16+m[0x7da7]*16384+p-0x8000]:cpu.read(p);
+  const pos=source;
+  if(read(pos)!==0xec)return;
   const table=battle?0xb6a7:0x8734;
   const line=word(6);
   let cells=0,pixels=0,extent=0;
@@ -79,7 +79,7 @@ function attachChinese(pack,cart){
   // Read the real four substitution slots. A slot can contain either
   // text or a right-aligned number; its padding still occupies cells.
   function segment(at){
-   const slot=data[at+1];
+   const slot=read(at+1);
    if(slot>3)return 0;
    const field=word(table+2*slot);
    let n=0;
@@ -87,7 +87,7 @@ function attachChinese(pack,cart){
    if(n===16)return 0;
    let next=at+2;
    while(next<pos+64){
-    const v=data[next];
+    const v=read(next);
     if(v===undefined||v>=0xdf&&v!==0xff)break;
     add(v);next++
    }
@@ -99,7 +99,7 @@ function attachChinese(pack,cart){
    // Keep adjacent values together when the whole phrase fits a fresh
    // line. Otherwise let the next EC choose its own break. Never look
    // through an explicit line break, page wait or window command.
-   if(data[next]!==0xec||!segment(next)||fits())return;
+   if(read(next)!==0xec||!segment(next)||fits())return;
    cells=battle?0:2;pixels=extent=cells*8;
    if(!segment(pos)||!segment(next)||!fits())return;
   }
@@ -120,13 +120,16 @@ function attachChinese(pack,cart){
   const base=m[0x7e]|m[0x7f]<<8;
   let i=m[0x7db8];
   if(m[0x7dbc]){
-   const slot=m[base+i+1];
-   if(m[base+i]!==0xec||slot>3)return;
+   const slot=cpu.read(base+i+1);
+   if(cpu.read(base+i)!==0xec||slot>3)return;
    const ptr=0xb6a7+2*slot;
-   if(m[(m[ptr]|m[ptr+1]<<8)+m[0x7dbc]]!==0xef)return;
+   if(cpu.read(cpu.ptr(ptr)+m[0x7dbc])!==0xef)return;
    m[0x7dbc]=0;i+=2
-  }else if(!m.subarray(base,base+i).includes(0xec))return;
-  if(m[base+i]===0xed)i++;
+  }else{
+   let j=0;while(j<i&&cpu.read(base+j)!==0xec)j++;
+   if(j===i)return
+  }
+  if(cpu.read(base+i)===0xed)i++;
   m[0x7db8]=i
  }
  // L04AE7A centers the encoded cell count. The overlay instead measures
@@ -141,7 +144,7 @@ function attachChinese(pack,cart){
   if(!endingStarts.has(key))endingStarts.set(key,[]);
   endingStarts.get(key).push({bytes,offset:anchor-width/2-x})
  }
- let ending=false;
+ let ending=false,intro=false;
  function centered(row,i,x,v){
   const options=endingStarts.get(x*10+v);
   if(!options)return null;
@@ -164,6 +167,8 @@ function attachChinese(pack,cart){
   const m=ppu.nes.mmap;
   const bank=ppu.f_bgPatternTable?(m.latch1===253?m.chrBankFD1:m.chrBankFE1):(m.latch0===253?m.chrBankFD0:m.chrBankFE0);
   if(bank!==0)return;
+  const scene=ppu.nes.state;
+  intro=scene.scene===0&&scene.openingStep===0&&m.chrBankFE1===0;
   if(!ending&&m.prgBank===4&&ppu.nes.cpu.mem[0x7a74]===1)ending=true;
   const y=line-fine;
   const x=(dot>=321?dot-321:dot+15)-ppu.fineX;
@@ -227,6 +232,22 @@ function attachChinese(pack,cart){
   let page=0;
   for(const y of rows){
    const row=pool[y+8];
+   // The original scrolling text is centered across the entire screen,
+   // passing in front of the sword. Page selectors occupy no pixels.
+   if(intro&&row.some((v,i)=>i%3===1&&v<10)){
+    const line=[];
+    for(let j=0;j<row.length;j+=3){
+     const v=row[j+1];
+     if(v<10)page=v;
+     else if(v<144)line.push([lookup[page][v],row[j+2]])
+    }
+    if(line.length){
+     const step=Math.min(size,Math.floor((240-size)/Math.max(1,line.length-1)));
+     const left=Math.round(128-((line.length-1)*step+size)/2);
+     line.forEach(([id,color],j)=>{if(id>=0)glyph(pixels,id,left+j*step,y+dy,color)});
+     continue
+    }
+   }
    let shift=0,last=-Infinity,centerEnd=0,pitch=size;
    for(let i=0;i<row.length;i+=3){
     const x=row[i],v=row[i+1],color=row[i+2];
